@@ -140,7 +140,7 @@ const SEED_DATA = [
 {title:"唐朝诡事录之长安",year:2025,cast:"杨旭文、杨志刚",region:"中国大陆",genres:["古装","探案"],platform:"爱奇艺",episodes:40,status:"看完"},
 {title:"悬案",year:2026,cast:"江奇霖、王传君、岳云鹏、杨烁",region:"中国大陆",genres:["都市","刑侦"],platform:"央视、优酷",episodes:30,status:"在看",note:"追到第11集"},
 {title:"师兄太稳健",year:2026,cast:"敖瑞鹏、艾米、孙珍妮、敖子逸",region:"中国大陆",genres:["古装","仙侠","喜剧"],platform:"爱奇艺",episodes:40,status:"在看",note:"追到第7集"},
-{title:"重器",year:2026,cast:"黄景瑜、蒋奇明、于和伟、张佳宁",region:"中国大陆",genres:["年代","刑侦"],platform:"央视、爱奇艺",episodes:36,status:"在看"},
+{title:"重器",year:2026,cast:"黄景瑜、蒋奇明、于和伟、张佳宁",region:"中国大陆",genres:["年代","刑侦"],platform:"央视、爱奇艺",episodes:36,status:"看完"},
 {title:"天才，女友",year:2026,cast:"田曦薇、胡一天",region:"中国大陆",genres:["都市","爱情"],platform:"爱奇艺",episodes:32,status:"在看"},
 {title:"岁月有情时",year:2026,cast:"黄景瑜、关晓彤、王天辰、徐若晗",region:"中国大陆",genres:["年代"],platform:"央视、爱奇艺",episodes:30,status:"看完"},
 {title:"风过留痕",year:2026,cast:"龚俊、孙怡、姜武、王迅",region:"中国大陆",genres:["都市","刑侦"],platform:"腾讯",episodes:30,status:"弃剧"},
