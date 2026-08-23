@@ -127,7 +127,6 @@ const SEED_DATA = [
   id:'seed_'+i, mediaType:"电视剧", myRating:0, doubanRating:null,
   note:d.note||"", createdAt: Date.now() - i*1000, ...d
 }));
-
 const SEED_VARIETY = [
 {title:"放开我北鼻3",year:2018,cast:"黄景瑜、陈学冬、王嘉尔、周震南",platform:"腾讯",status:"看完"},
 {title:"妻子的浪漫旅行",year:2018,cast:"谢娜、应采儿、颖儿、程莉莎",platform:"芒果",status:"看完"},
