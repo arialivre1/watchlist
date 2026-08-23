@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的追剧清单</title>
+<style>
+  body{font-family:"Microsoft YaHei",sans-serif;background:#f5f5f7;margin:0;padding:20px;}
+  h1{text-align:center;color:#333;}
+  .controls{text-align:center;margin-bottom:20px;}
+  input,select{padding:8px 12px;margin:5px;border-radius:8px;border:1px solid #ccc;font-size:14px;}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #eee;font-size:14px;}
+  th{background:#333;color:#fff;position:sticky;top:0;}
+  tr:hover{background:#f0f8ff;}
+  .score{font-weight:bold;color:#e67e22;}
+  .tag{display:inline-block;background:#eee;border-radius:5px;padding:2px 6px;font-size:12px;margin-right:3px;}
+</style>
+</head>
+<body>
+<h1>📺 我的追剧清单</h1>
+<div class="controls">
+  <input type="text" id="searchBox" placeholder="搜索剧名/演员..." onkeyup="render()">
+  <select id="yearFilter" onchange="render()"><option value="">全部年份</option></select>
+  <select id="regionFilter" onchange="render()"><option value="">全部地区</option></select>
+</div>
+<table>
+  <thead>
+    <tr><th>剧名</th><th>年份</th><th>地区</th><th>主演</th><th>类型</th><th>豆瓣</th></tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script src="data.js"></script>
+<script>
+function initFilters(){
+  const years=[...new Set(dramaList.map(d=>d.year))].sort((a,b)=>b-a);
+  const regions=[...new Set(dramaList.map(d=>d.region))];
+  const yf=document.getElementById('yearFilter');
+  const rf=document.getElementById('regionFilter');
+  years.forEach(y=>yf.innerHTML+=`<option value="${y}">${y}</option>`);
+  regions.forEach(r=>rf.innerHTML+=`<option value="${r}">${r}</option>`);
+}
+function render(){
+  const kw=document.getElementById('searchBox').value.toLowerCase();
+  const yf=document.getElementById('yearFilter').value;
+  const rf=document.getElementById('regionFilter').value;
+  const body=document.getElementById('tableBody');
+  body.innerHTML='';
+  dramaList
+    .filter(d=>(d.title.toLowerCase().includes(kw)||d.actors.toLowerCase().includes(kw)))
+    .filter(d=>!yf||String(d.year)===yf)
+    .filter(d=>!rf||d.region===rf)
+    .sort((a,b)=>b.year-a.year)
+    .forEach(d=>{
+      body.innerHTML+=`<tr>
+        <td><b>${d.title}</b></td>
+        <td>${d.year}</td>
+        <td><span class="tag">${d.region}</span></td>
+        <td>${d.actors}</td>
+        <td>${d.genre}</td>
+        <td class="score">${d.score}</td>
+      </tr>`;
+    });
+}
+initFilters();
+render();
+</script>
+</body>
+</html>
