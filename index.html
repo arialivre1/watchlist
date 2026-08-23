@@ -1,129 +1,521 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的追剧清单・工作台</title>
 <style>
-  *{box-sizing:border-box;}
-  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#eef1f5;margin:0;padding:16px;color:#222;}
-  .header{max-width:900px;margin:0 auto 20px;}
-  .header h1{font-size:26px;margin:0 0 8px;}
-  .header .sub{color:#666;font-size:14px;margin-bottom:12px;}
-  .stats{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#444;background:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06);}
-  .stats span{display:flex;align-items:center;gap:6px;}
-  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
-  .tabs{max-width:900px;margin:16px auto;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;overflow-x:auto;padding:6px;}
-  .tab{flex:none;padding:10px 18px;border-radius:10px;font-size:14px;cursor:pointer;color:#555;white-space:nowrap;}
-  .tab.active{background:#333;color:#fff;font-weight:bold;}
-  .toolbar{max-width:900px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;}
-  .toolbar input,.toolbar select{padding:8px 12px;border-radius:10px;border:1px solid #ddd;font-size:14px;}
-  .section-title{max-width:900px;margin:20px auto 10px;font-size:18px;font-weight:bold;}
-  .grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
-  .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:.2s;}
-  .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12);}
-  .card .bar{height:5px;}
-  .card .body{padding:14px 16px;}
-  .card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
-  .card .title{font-size:16px;font-weight:bold;}
-  .badge{font-size:11px;padding:3px 10px;border-radius:20px;color:#fff;font-weight:bold;}
-  .b-想看{background:#95a5a6;}
-  .b-在看{background:#2980b9;}
-  .b-看完{background:#27ae60;}
-  .meta{font-size:13px;color:#777;margin:4px 0;}
-  .tag{display:inline-block;background:#f0f0f0;border-radius:6px;padding:2px 8px;font-size:12px;margin-right:4px;color:#555;}
-  .score{font-weight:bold;color:#e67e22;font-size:15px;}
-  .tip{max-width:900px;margin:20px auto;background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:12px 16px;font-size:13px;color:#6d4c00;}
+:root{
+  --bg:#0f1117;--card:#1a1d27;--card2:#20242f;--text:#f0f0f5;--sub:#9aa0ac;
+  --border:#2c3040;--accent:#f5a623;--accent2:#4d9dff;--green:#2ecc71;--blue:#4d9dff;--gray:#7f8794;
+}
+html.light{
+  --bg:#f5f6f8;--card:#ffffff;--card2:#eef0f4;--text:#1c1f26;--sub:#666d78;
+  --border:#e1e4e9;--accent:#f5a623;--accent2:#2f7bff;--green:#27ae60;--blue:#2f7bff;--gray:#8b929c;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);transition:.25s;}
+.container{max-width:1200px;margin:0 auto;padding:20px;}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;}
+.title .logo{width:40px;height:40px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.btns{display:flex;gap:10px;align-items:center;}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:18px;}
+.icon-btn:hover{border-color:var(--accent2);}
+.add-btn{background:var(--accent);border:none;color:#1c1c1c;font-weight:700;}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:800px){.stats{grid-template-columns:repeat(3,1fr);}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;}
+.stat-num{font-size:26px;font-weight:800;}
+.stat-label{color:var(--sub);font-size:13px;margin-top:4px;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:20px;}
+.panel-title{font-size:12px;color:var(--sub);margin-bottom:8px;}
+.search-row{margin-bottom:14px;}
+.search-row input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:14px;}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card2);cursor:pointer;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;user-select:none;}
+.chip.active{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.chip.status-想看.active{background:var(--blue);}
+.chip.status-在看.active{background:var(--accent);color:#1c1c1c;}
+.chip.status-看完.active{background:var(--green);}
+.chip.status-弃剧.active{background:var(--gray);}
+.chip.fav-chip{font-size:14px;}
+.filters-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+select.filter-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 12px;font-size:13px;}
+.reset-link{background:none;border:none;color:var(--sub);text-decoration:underline;cursor:pointer;font-size:13px;margin-left:auto;}
+.active-filter-bar{display:none;margin-bottom:14px;gap:8px;align-items:center;flex-wrap:wrap;}
+.active-filter-bar.show{display:flex;}
+.active-pill{background:var(--accent);color:#1c1c1c;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.active-pill span.x{cursor:pointer;font-weight:800;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.card-title{font-size:16px;font-weight:700;padding-right:60px;}
+.card-year{color:var(--sub);font-size:12px;margin-top:2px;}
+.card-year .yr{cursor:pointer;text-decoration:underline dotted;}
+.card-year .yr:hover{color:var(--accent2);}
+.badge{font-size:11px;padding:3px 9px;border-radius:8px;font-weight:600;color:#fff;white-space:nowrap;}
+.badge-想看{background:var(--blue);}
+.badge-在看{background:var(--accent);color:#1c1c1c;}
+.badge-看完{background:var(--green);}
+.badge-弃剧{background:var(--gray);}
+.card-cast{color:var(--sub);font-size:13px;margin:8px 0;line-height:1.6;}
+.actor-tag{cursor:pointer;}
+.actor-tag:hover{color:var(--accent2);text-decoration:underline;}
+.platform-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 8px;border-radius:8px;background:var(--card2);margin-right:6px;}
+.platform-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.rating-row{display:flex;align-items:center;gap:2px;margin-top:10px;flex-wrap:wrap;}
+.star{cursor:pointer;font-size:17px;color:var(--border);}
+.star.on{color:var(--accent);}
+.douban{color:var(--sub);font-size:12px;margin-left:8px;}
+.note{font-size:12px;color:var(--sub);margin-top:6px;}
+.card-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;}
+.mini-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--sub);cursor:pointer;font-size:13px;}
+.mini-btn:hover{color:var(--text);}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--card);border-radius:16px;padding:24px;max-width:480px;width:100%;max-height:90vh;overflow:auto;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;}
+.field input,.field select{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;}
+.status-group,.platform-group{display:flex;gap:8px;flex-wrap:wrap;}
+.status-opt,.platform-opt{padding:7px 12px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;background:var(--card2);color:var(--sub);}
+.status-opt.sel,.platform-opt.sel{border-color:var(--accent2);color:var(--text);background:var(--card);font-weight:600;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;}
+.modal-actions button{flex:1;padding:11px;border-radius:10px;border:none;cursor:pointer;font-weight:600;}
+.btn-cancel{background:var(--card2);color:var(--text);}
+.btn-save{background:var(--accent);color:#1c1c1c;}
+.rate-input{display:flex;gap:4px;flex-wrap:wrap;}
+.rate-input .st{font-size:22px;cursor:pointer;color:var(--border);}
+.rate-input .st.on{color:var(--accent);}
+.empty-tip{text-align:center;color:var(--sub);padding:40px 0;}
 </style>
 </head>
 <body>
+<div class="container">
+  <header>
+    <div class="title"><div class="logo">🎬</div>我的追剧清单・工作台</div>
+    <div class="btns">
+      <button class="icon-btn" id="themeToggle" title="切换主题">🌙</button>
+      <button class="icon-btn" id="exportBtn" title="导出备份JSON">⬇️</button>
+      <button class="icon-btn" id="importBtn" title="导入备份JSON">⬆️</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <button class="icon-btn add-btn" id="addBtn" title="添加剧集">＋</button>
+    </div>
+  </header>
 
-<div class="header">
-  <h1>🎬 我的追剧清单・工作台</h1>
-  <div class="sub">持续更新・涵盖多地区剧集・个人观影记录</div>
-  <div class="stats" id="stats"></div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">总记录</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="statDone">0</div><div class="stat-label">已看完</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)" id="statWatching">0</div><div class="stat-label">在看</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)" id="statWant">0</div><div class="stat-label">想看</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gray)" id="statDropped">0</div><div class="stat-label">弃剧</div></div>
+    <div class="stat-card"><div class="stat-num" id="statAvg">-</div><div class="stat-label">平均我的评分</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="search-row"><input id="searchInput" placeholder="🔍 搜索片名 / 主演..."></div>
+
+    <div class="panel-title">内容类型</div>
+    <div class="chip-row" id="typeChips"></div>
+
+    <div class="panel-title">观看状态</div>
+    <div class="chip-row" id="statusChips"></div>
+
+    <div class="panel-title">平台</div>
+    <div class="chip-row" id="platformChips"></div>
+
+    <div class="panel-title">⭐ 常看演员</div>
+    <div class="chip-row" id="favActorChips"></div>
+
+    <div class="panel-title">年份分区</div>
+    <div class="chip-row" id="yearChips"></div>
+
+    <div class="filters-row">
+      <select class="filter-select" id="regionFilter"><option value="">全部地区</option></select>
+      <select class="filter-select" id="genreFilter"><option value="">全部题材</option></select>
+      <select class="filter-select" id="sortSelect">
+        <option value="new">最新添加</option>
+        <option value="yearDesc">年份 ↓ 降序</option>
+        <option value="yearAsc">年份 ↑ 升序</option>
+        <option value="ratingDesc">我的评分↓</option>
+        <option value="doubanDesc">豆瓣评分↓</option>
+      </select>
+      <button class="reset-link" id="resetBtn">重置全部筛选</button>
+    </div>
+  </div>
+
+  <div class="active-filter-bar" id="activeFilterBar"></div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-tip" id="emptyTip" style="display:none;">暂无符合条件的记录，点右上角「＋」添加一部吧～</div>
 </div>
 
-<div class="tabs" id="tabs"></div>
-
-<div class="toolbar">
-  <input type="text" id="searchBox" placeholder="🔍 搜索剧名/演员..." onkeyup="render()">
-  <select id="yearFilter" onchange="render()"><option value="">全部年份</option></select>
-  <select id="regionFilter" onchange="render()"><option value="">全部地区</option></select>
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">添加剧集</h3>
+    <div class="field"><label>剧名 *</label><input id="fTitle"></div>
+    <div class="field"><label>内容类型</label>
+      <select id="fMediaType"><option>电视剧</option><option>电影</option><option>综艺</option><option>纪录片</option><option>动漫</option></select>
+    </div>
+    <div class="field"><label>年份</label><input id="fYear" placeholder="如 2025"></div>
+    <div class="field"><label>主演（用、分隔）</label><input id="fCast"></div>
+    <div class="field"><label>地区</label><input id="fRegion" placeholder="大陆/香港/韩国..."></div>
+    <div class="field"><label>题材</label><input id="fGenre" placeholder="古装/悬疑/都市..."></div>
+    <div class="field"><label>平台</label>
+      <div class="platform-group" id="platformGroup"></div>
+      <input id="fPlatformCustom" placeholder="其他平台，可自行输入" style="margin-top:8px;">
+    </div>
+    <div class="field"><label>观看状态</label><div class="status-group" id="statusGroup"></div></div>
+    <div class="field"><label>我的评分（点击星星，再点一次可清空）</label><div class="rate-input" id="myRatingInput"></div></div>
+    <div class="field"><label>豆瓣评分（选填）</label><input id="fDouban" type="number" step="0.1" min="0" max="10"></div>
+    <div class="field"><label>备注（如追到第几集）</label><input id="fNote"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelBtn">取消</button>
+      <button class="btn-save" id="saveBtn">保存</button>
+    </div>
+  </div>
 </div>
-
-<div class="section-title">📊 剧集一览</div>
-<div class="grid" id="grid"></div>
-
-<div class="tip">💡 温馨提示：评分来自豆瓣，仅供参考；资料如有出入欢迎随时告知修正。</div>
 
 <script src="data.js"></script>
 <script>
-let currentStatus = "全部";
-const colors=["#e74c3c","#27ae60","#2980b9","#8e44ad","#d68910","#c0392b"];
+const STATUS_LIST=["想看","在看","看完","弃剧"];
+const MEDIA_TYPES=["电视剧","电影","综艺","纪录片","动漫"];
+const STORE_KEY="watchlist_v3_data";
+const THEME_KEY="watchlist_theme";
 
-function initFilters(){
-  const years=[...new Set(dramaList.map(d=>d.year))].sort((a,b)=>b-a);
-  const regions=[...new Set(dramaList.map(d=>d.region))];
-  const yf=document.getElementById('yearFilter');
-  const rf=document.getElementById('regionFilter');
-  years.forEach(y=>yf.innerHTML+=`<option value="${y}">${y}</option>`);
-  regions.forEach(r=>rf.innerHTML+=`<option value="${r}">${r}</option>`);
+let data = JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+if(!data){ data = SEED_DATA.map(d=>({...d})); save(); }
+function cryptoId(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(data));}
+
+let filters={status:"",platform:"",region:"",genre:"",mediaType:"",search:"",sort:"new",actor:"",year:""};
+let editingId=null, myRatingVal=0;
+
+// 主题
+function applyTheme(t){
+  document.documentElement.classList.toggle('light',t==='light');
+  document.getElementById('themeToggle').textContent = t==='light' ? '☀️' : '🌙';
+}
+let theme = localStorage.getItem(THEME_KEY) || 'dark';
+applyTheme(theme);
+document.getElementById('themeToggle').onclick=()=>{
+  theme = theme==='light' ? 'dark' : 'light';
+  localStorage.setItem(THEME_KEY,theme);
+  applyTheme(theme);
+};
+
+function strToColor(s){let h=0;for(let i=0;i<s.length;i++)h=s.charCodeAt(i)+((h<<5)-h);return `hsl(${Math.abs(h)%360},60%,55%)`;}
+function escapeHtml(s){return (s||'').toString().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// 解析演员字符串 -> [{display, key}]，key 去掉括号注释，用于匹配/筛选
+function parseCast(castStr){
+  if(!castStr) return [];
+  return castStr.split(/[、,，]/).map(s=>{
+    const display=s.trim();
+    const key=display.replace(/[\(（].*?[\)）]/g,'').trim();
+    return {display,key};
+  }).filter(o=>o.display);
 }
 
-function renderStats(){
-  const total=dramaList.length;
-  const regions=new Set(dramaList.map(d=>d.region)).size;
-  const avg=(dramaList.reduce((s,d)=>s+d.score,0)/total).toFixed(1);
-  const latest=Math.max(...dramaList.map(d=>d.year));
-  document.getElementById('stats').innerHTML=`
-    <span><span class="dot" style="background:#27ae60"></span>共 ${total} 部</span>
-    <span><span class="dot" style="background:#8e44ad"></span>${regions} 个地区</span>
-    <span><span class="dot" style="background:#d68910"></span>平均评分 ${avg}</span>
-    <span><span class="dot" style="background:#2980b9"></span>最新 ${latest} 年</span>
-  `;
+function filterByActor(name){
+  filters.actor = filters.actor===name ? "" : name;
+  render();
+}
+function filterByYear(y){
+  filters.year = filters.year===y ? "" : y;
+  render();
 }
 
-function renderTabs(){
-  const statuses=["全部","想看","在看","看完"];
-  document.getElementById('tabs').innerHTML=statuses.map(s=>
-    `<div class="tab ${s===currentStatus?'active':''}" onclick="setStatus('${s}')">${s}</div>`
-  ).join('');
+function renderCast(castStr){
+  const actors=parseCast(castStr);
+  return actors.map(a=>{
+    const emoji=FAVORITE_ACTORS[a.key]||'';
+    return `<span class="actor-tag" onclick="filterByActor('${escapeHtml(a.key)}')">${escapeHtml(a.display)}${emoji?' '+emoji:''}</span>`;
+  }).join('、');
 }
-function setStatus(s){currentStatus=s;renderTabs();render();}
+
+function buildTypeChips(){
+  const box=document.getElementById('typeChips'); box.innerHTML='';
+  const all=document.createElement('div');
+  all.className='chip'+(filters.mediaType===''?' active':''); all.textContent='全部类型';
+  all.onclick=()=>{filters.mediaType='';render();}; box.appendChild(all);
+  MEDIA_TYPES.forEach(t=>{
+    const c=document.createElement('div');
+    c.className='chip'+(filters.mediaType===t?' active':'');
+    c.textContent=t+' ('+data.filter(d=>(d.mediaType||'电视剧')===t).length+')';
+    c.onclick=()=>{filters.mediaType=filters.mediaType===t?'':t; render();};
+    box.appendChild(c);
+  });
+}
+function buildStatusChips(){
+  const box=document.getElementById('statusChips'); box.innerHTML='';
+  const all=document.createElement('div');
+  all.className='chip'+(filters.status===''?' active':''); all.textContent='全部状态';
+  all.onclick=()=>{filters.status='';render();}; box.appendChild(all);
+  STATUS_LIST.forEach(s=>{
+    const c=document.createElement('div');
+    c.className='chip status-'+s+(filters.status===s?' active':'');
+    c.textContent=s+' ('+data.filter(d=>d.status===s).length+')';
+    c.onclick=()=>{filters.status = filters.status===s?'':s; render();};
+    box.appendChild(c);
+  });
+}
+function buildPlatformChips(){
+  const box=document.getElementById('platformChips'); box.innerHTML='';
+  const platforms=[...new Set(data.map(d=>d.platform).filter(Boolean))];
+  const all=document.createElement('div');
+  all.className='chip'+(filters.platform===''?' active':''); all.textContent='全部平台';
+  all.onclick=()=>{filters.platform='';render();}; box.appendChild(all);
+  platforms.forEach(p=>{
+    const c=document.createElement('div');
+    c.className='chip'+(filters.platform===p?' active':'');
+    const dot=document.createElement('span'); dot.className='platform-dot'; dot.style.background=PLATFORM_MAP[p]||strToColor(p);
+    c.appendChild(dot); c.appendChild(document.createTextNode(p));
+    c.onclick=()=>{filters.platform=filters.platform===p?'':p; render();};
+    box.appendChild(c);
+  });
+}
+// 常看演员快捷筛选（带专属表情）
+function buildFavActorChips(){
+  const box=document.getElementById('favActorChips'); box.innerHTML='';
+  Object.keys(FAVORITE_ACTORS).forEach(name=>{
+    const count=data.filter(d=>parseCast(d.cast).some(a=>a.key===name)).length;
+    const c=document.createElement('div');
+    c.className='chip fav-chip'+(filters.actor===name?' active':'');
+    c.textContent=`${name} ${FAVORITE_ACTORS[name]} (${count})`;
+    c.onclick=()=>filterByActor(name);
+    box.appendChild(c);
+  });
+}
+// 年份分区（按年份升序排列的筛选胶囊）
+function buildYearChips(){
+  const box=document.getElementById('yearChips'); box.innerHTML='';
+  const years=[...new Set(data.map(d=>d.year).filter(Boolean))].sort((a,b)=>a-b);
+  const all=document.createElement('div');
+  all.className='chip'+(filters.year===''?' active':''); all.textContent='全部年份';
+  all.onclick=()=>{filters.year='';render();}; box.appendChild(all);
+  years.forEach(y=>{
+    const c=document.createElement('div');
+    c.className='chip'+(filters.year===y?' active':'');
+    c.textContent=y+' ('+data.filter(d=>d.year===y).length+')';
+    c.onclick=()=>filterByYear(y);
+    box.appendChild(c);
+  });
+}
+function buildSelectOptions(){
+  const regionSel=document.getElementById('regionFilter'), genreSel=document.getElementById('genreFilter');
+  const regions=[...new Set(data.map(d=>d.region).filter(Boolean))];
+  const genres=[...new Set(data.map(d=>d.genre).filter(Boolean))];
+  regionSel.innerHTML='<option value="">全部地区</option>'+regions.map(r=>`<option value="${r}">${r}</option>`).join('');
+  genreSel.innerHTML='<option value="">全部题材</option>'+genres.map(g=>`<option value="${g}">${g}</option>`).join('');
+  regionSel.value=filters.region; genreSel.value=filters.genre;
+}
+function buildActiveFilterBar(){
+  const bar=document.getElementById('activeFilterBar');
+  const pills=[];
+  if(filters.actor){
+    const emoji=FAVORITE_ACTORS[filters.actor]||'';
+    pills.push(`<div class="active-pill">正在看：${escapeHtml(filters.actor)}${emoji?' '+emoji:''} 的剧 <span class="x" onclick="filters.actor='';render();">✕</span></div>`);
+  }
+  if(filters.year){
+    pills.push(`<div class="active-pill">正在看：${escapeHtml(filters.year)} 年的剧 <span class="x" onclick="filters.year='';render();">✕</span></div>`);
+  }
+  bar.innerHTML=pills.join('');
+  bar.classList.toggle('show', pills.length>0);
+}
+
+function quickRate(id,val){
+  const item=data.find(d=>d.id===id); if(!item) return;
+  item.myRating = (item.myRating===val) ? 0 : val;
+  save(); render();
+}
+function deleteItem(id){
+  if(!confirm('确定删除这条记录吗？')) return;
+  data = data.filter(d=>d.id!==id); save(); render();
+}
+function renderStarsDisplay(id,val){
+  let html='<div class="rating-row">';
+  for(let i=1;i<=5;i++){const filled = i <= Math.round(val/2);
+    html+=`<span class="star ${filled?'on':''}" onclick="quickRate('${id}',${i*2})">★</span>`;}
+  html+=`<span style="color:var(--sub);font-size:12px;margin-left:6px;">${val?val+'/10':'未评分'}</span></div>`;
+  return html;
+}
 
 function render(){
-  const kw=document.getElementById('searchBox').value.toLowerCase();
-  const yf=document.getElementById('yearFilter').value;
-  const rf=document.getElementById('regionFilter').value;
-  const grid=document.getElementById('grid');
-  grid.innerHTML='';
-  dramaList
-    .filter(d=>currentStatus==="全部"||d.status===currentStatus)
-    .filter(d=>(d.title.toLowerCase().includes(kw)||d.actors.toLowerCase().includes(kw)))
-    .filter(d=>!yf||String(d.year)===yf)
-    .filter(d=>!rf||d.region===rf)
-    .sort((a,b)=>b.year-a.year)
-    .forEach((d,i)=>{
-      const color=colors[i%colors.length];
-      grid.innerHTML+=`
-      <div class="card">
-        <div class="bar" style="background:${color}"></div>
-        <div class="body">
-          <div class="top">
-            <div class="title">${d.title}</div>
-            <span class="badge b-${d.status||'想看'}">${d.status||'想看'}</span>
-          </div>
-          <div class="meta"><span class="tag">${d.year}</span><span class="tag">${d.region}</span><span class="tag">${d.genre}</span></div>
-          <div class="meta">👤 ${d.actors}</div>
-          <div class="score">⭐ ${d.score}</div>
+  buildTypeChips(); buildStatusChips(); buildPlatformChips(); buildFavActorChips(); buildYearChips(); buildSelectOptions(); buildActiveFilterBar();
+
+  let list=data.filter(d=>{
+    if(filters.status && d.status!==filters.status) return false;
+    if(filters.platform && d.platform!==filters.platform) return false;
+    if(filters.region && d.region!==filters.region) return false;
+    if(filters.genre && d.genre!==filters.genre) return false;
+    if(filters.mediaType && (d.mediaType||'电视剧')!==filters.mediaType) return false;
+    if(filters.year && d.year!==filters.year) return false;
+    if(filters.actor && !parseCast(d.cast).some(a=>a.key===filters.actor)) return false;
+    if(filters.search){
+      const s=filters.search.toLowerCase();
+      if(!(d.title.toLowerCase().includes(s) || (d.cast||'').toLowerCase().includes(s))) return false;
+    }
+    return true;
+  });
+  if(filters.sort==='ratingDesc') list.sort((a,b)=>(b.myRating||0)-(a.myRating||0));
+  else if(filters.sort==='doubanDesc') list.sort((a,b)=>(b.doubanRating||0)-(a.doubanRating||0));
+  else if(filters.sort==='yearDesc') list.sort((a,b)=>(b.year||0)-(a.year||0));
+  else if(filters.sort==='yearAsc') list.sort((a,b)=>(a.year||0)-(b.year||0));
+  else list.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  document.getElementById('emptyTip').style.display = list.length? 'none':'block';
+  list.forEach(item=>{
+    const card=document.createElement('div'); card.className='card';
+    const color = PLATFORM_MAP[item.platform] || (item.platform? strToColor(item.platform):'#888');
+    card.innerHTML = `
+      <div class="card-actions">
+        <button class="mini-btn" onclick="openEdit('${item.id}')">✏️</button>
+        <button class="mini-btn" onclick="deleteItem('${item.id}')">🗑️</button>
+      </div>
+      <div class="card-top">
+        <div>
+          <div class="card-title">${escapeHtml(item.title)}</div>
+          <div class="card-year"><span class="yr" onclick="filterByYear('${item.year}')">${item.year||''}</span> ${item.region?'· '+item.region:''} ${item.genre?'· '+item.genre:''}</div>
         </div>
-      </div>`;
-    });
+        <span class="badge badge-${item.status}">${item.status}</span>
+      </div>
+      <div class="card-cast">${renderCast(item.cast)}</div>
+      ${item.platform?`<span class="platform-tag"><span class="platform-dot" style="background:${color}"></span>${escapeHtml(item.platform)}</span>`:''}
+      <div>${renderStarsDisplay(item.id,item.myRating||0)}${item.doubanRating?`<span class="douban">豆瓣 ${item.doubanRating}</span>`:''}</div>
+      ${item.note?`<div class="note">📌 ${escapeHtml(item.note)}</div>`:''}
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('statTotal').textContent = data.length;
+  document.getElementById('statDone').textContent = data.filter(d=>d.status==='看完').length;
+  document.getElementById('statWatching').textContent = data.filter(d=>d.status==='在看').length;
+  document.getElementById('statWant').textContent = data.filter(d=>d.status==='想看').length;
+  document.getElementById('statDropped').textContent = data.filter(d=>d.status==='弃剧').length;
+  const rated = data.filter(d=>d.myRating);
+  document.getElementById('statAvg').textContent = rated.length ? (rated.reduce((s,d)=>s+d.myRating,0)/rated.length).toFixed(1) : '-';
 }
-initFilters();
-renderStats();
-renderTabs();
+
+// 弹窗
+const modalBg=document.getElementById('modalBg');
+function buildStatusGroup(){
+  const box=document.getElementById('statusGroup'); box.innerHTML='';
+  let selected = editingId ? data.find(d=>d.id===editingId).status : '想看';
+  STATUS_LIST.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='status-opt'+(s===selected?' sel':''); el.textContent=s; el.dataset.value=s;
+    el.onclick=()=>{box.querySelectorAll('.status-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel');};
+    box.appendChild(el);
+  });
+}
+function buildPlatformGroup(){
+  const box=document.getElementById('platformGroup'); box.innerHTML='';
+  let selected = editingId ? data.find(d=>d.id===editingId).platform : '';
+  Object.keys(PLATFORM_MAP).forEach(p=>{
+    const el=document.createElement('div');
+    el.className='platform-opt'+(p===selected?' sel':''); el.textContent=p; el.dataset.value=p;
+    el.onclick=()=>{box.querySelectorAll('.platform-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); document.getElementById('fPlatformCustom').value='';};
+    box.appendChild(el);
+  });
+}
+function buildRatingInput(val){
+  const box=document.getElementById('myRatingInput'); box.innerHTML=''; myRatingVal = val||0;
+  for(let i=1;i<=10;i++){
+    const s=document.createElement('span'); s.className='st'+(i<=myRatingVal?' on':''); s.textContent='★';
+    s.onclick=()=>{myRatingVal = (myRatingVal===i)?0:i; buildRatingInput(myRatingVal);};
+    box.appendChild(s);
+  }
+}
+function openAdd(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='添加剧集';
+  ['fTitle','fYear','fCast','fRegion','fGenre','fPlatformCustom','fDouban','fNote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fMediaType').value='电视剧';
+  buildStatusGroup(); buildPlatformGroup(); buildRatingInput(0);
+  modalBg.classList.add('show');
+}
+function openEdit(id){
+  editingId=id; const item=data.find(d=>d.id===id);
+  document.getElementById('modalTitle').textContent='编辑剧集';
+  document.getElementById('fTitle').value=item.title||'';
+  document.getElementById('fMediaType').value=item.mediaType||'电视剧';
+  document.getElementById('fYear').value=item.year||'';
+  document.getElementById('fCast').value=item.cast||'';
+  document.getElementById('fRegion').value=item.region||'';
+  document.getElementById('fGenre').value=item.genre||'';
+  document.getElementById('fDouban').value=item.doubanRating||'';
+  document.getElementById('fNote').value=item.note||'';
+  const isKnown = Object.keys(PLATFORM_MAP).includes(item.platform);
+  document.getElementById('fPlatformCustom').value = isKnown? '' : (item.platform||'');
+  buildStatusGroup(); buildPlatformGroup(); buildRatingInput(item.myRating||0);
+  modalBg.classList.add('show');
+}
+function closeModal(){modalBg.classList.remove('show'); editingId=null;}
+document.getElementById('addBtn').onclick=openAdd;
+document.getElementById('cancelBtn').onclick=closeModal;
+modalBg.onclick=(e)=>{if(e.target===modalBg) closeModal();};
+
+document.getElementById('saveBtn').onclick=()=>{
+  const title=document.getElementById('fTitle').value.trim();
+  if(!title){alert('请填写剧名');return;}
+  const statusSel=document.querySelector('.status-opt.sel');
+  const platSel=document.querySelector('.platform-opt.sel');
+  const customPlat=document.getElementById('fPlatformCustom').value.trim();
+  const payload={
+    title, mediaType:document.getElementById('fMediaType').value,
+    year:document.getElementById('fYear').value.trim(),
+    cast:document.getElementById('fCast').value.trim(),
+    region:document.getElementById('fRegion').value.trim(),
+    genre:document.getElementById('fGenre').value.trim(),
+    platform: customPlat || (platSel?platSel.dataset.value:''),
+    status: statusSel?statusSel.dataset.value:'想看',
+    myRating: myRatingVal,
+    doubanRating: parseFloat(document.getElementById('fDouban').value)||null,
+    note: document.getElementById('fNote').value.trim(),
+  };
+  if(editingId){
+    const idx=data.findIndex(d=>d.id===editingId);
+    data[idx] = {...data[idx], ...payload};
+  } else {
+    data.push({...payload, id:cryptoId(), createdAt:Date.now()});
+  }
+  save(); closeModal(); render();
+};
+
+document.getElementById('searchInput').oninput=(e)=>{filters.search=e.target.value; render();};
+document.getElementById('regionFilter').onchange=(e)=>{filters.region=e.target.value; render();};
+document.getElementById('genreFilter').onchange=(e)=>{filters.genre=e.target.value; render();};
+document.getElementById('sortSelect').onchange=(e)=>{filters.sort=e.target.value; render();};
+document.getElementById('resetBtn').onclick=()=>{
+  filters={status:"",platform:"",region:"",genre:"",mediaType:"",search:"",sort:"new",actor:"",year:""};
+  document.getElementById('searchInput').value=''; document.getElementById('sortSelect').value='new';
+  render();
+};
+
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='watchlist_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=(e)=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const imported=JSON.parse(ev.target.result);
+      if(Array.isArray(imported)){
+        data = imported.map(d=>({...d, id: d.id||cryptoId()}));
+        save(); render(); alert('导入成功！');
+      }
+    }catch(err){alert('文件格式有误');}
+  };
+  reader.readAsText(file);
+};
+
 render();
 </script>
 </body>
